@@ -1,7 +1,5 @@
 # High-Performance C++ Order Book Simulator
 
----
-
 ## Basic Overview
 
 An **order book** is the central structure used by financial exchanges (Nasdaq, etc.) to match buyers and sellers. It keeps track of the current buy orders (bids) and sell orders (asks) for a given asset, usually a stock or crypto.
@@ -21,8 +19,6 @@ When a new order arrives, the engine checks if it can be matched with an existin
 
 This process repeats continuously, updating the market in real time.
 
----
-
 ## Lower-Level Overview
 
 The simulator models the Limit Order Book using 2 core ideas:
@@ -39,8 +35,6 @@ The system supports three fundamental operations:
 - **Modify**: Cancel and reinsert an order with updated parameters.
 Implemented in O(1) or O(log N) time, ensuring scalability.
 
----
-
 ## Key Features
 
 - **High-performance matching engine** capable of processing over 1M+ orders per second with minimal latency
@@ -50,16 +44,12 @@ Implemented in O(1) or O(log N) time, ensuring scalability.
 - **Modular design** - easy to extend with concurrency or real-time visualization
 - **C++20** features, including RAII, move semantics, `constexpr`, etc
 
----
-
 ## Efficiency and Memory Design
 
 Unlike a basic LOB implementation that relies heavily on STL containers and heap allocations, this implementation is specifically engineered for **performance** and **cache locality**.
 - **Preallocated memory pools** and **object reuse** eliminate costly `new / delete` operations in hot paths
 - **Cache-aligned data layouts** reduce pointer chasing
 - **Profiling-driven optimization** using high-resolution timers and performance counters ensures *microsecond-level* latency
-
----
 
 ## Motivation
 
