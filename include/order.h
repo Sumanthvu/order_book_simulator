@@ -14,8 +14,13 @@ enum class Side : std::uint8_t {
 
 using OrderId = std::uint64_t;
 
-// simple 
+// The next/prev pointers are used by PriceLevel to chain orders together
+// without extra list node allocations. This is more cache-friendly and
+// memory-efficient than using std::list<Order> for a hot order queue.
 struct Order {
+    Order* next;
+    Order* prev;
+
     OrderId id;
     Side side;
     std::int64_t price;
