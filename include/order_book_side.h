@@ -26,6 +26,6 @@ public:
 
     PriceLevel* find_price_level(std::int64_t price);
     void erase_level_if_empty(std::int64_t price);
-}
+};
 
 }
