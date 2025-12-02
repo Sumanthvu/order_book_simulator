@@ -18,6 +18,7 @@ public:
     OrderLookup() = default;
     void insert(OrderId id, const OrderHandle& handle);
     const OrderHandle* find(OrderId id) const;
+    OrderHandle* find(OrderId);
     void erase(OrderId id);
     void clear();
 };
