@@ -8,6 +8,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_executable(order_book_simulator
     src/main.cpp
+    src/price_level.cpp
+    src/order_book_side.cpp
+    src/order_pool.cpp
+    src/order_lookup.cpp
 )
 
 target_include_directories(order_book_simulator PRIVATE include)

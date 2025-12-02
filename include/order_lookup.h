@@ -1,0 +1,25 @@
+#pragma once
+
+#include <unordered_map>
+#include <cstdint>
+#include "order.h"
+
+namespace {
+
+struct OrderHandle {
+    Side side;
+    Order* order;
+}; 
+
+class OrderLookup {
+private:
+    std::unordered_map<OrderId, OrderHandle> table;
+public:
+    OrderLookup() = default;
+    void insert(OrderId id, const OrderHandle& handle);
+    const OrderHandle* find(OrderId id) const;
+    void erase(OrderId id);
+    void clear();
+};
+
+}
