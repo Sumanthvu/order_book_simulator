@@ -2,18 +2,18 @@
 
 namespace order_book {
 
-explicit OrderBookSide(Side side): side(side) {}
+OrderBookSide::OrderBookSide(Side side): side(side) {}
 
-bool empty() const { return levels.empty(); }
+bool OrderBookSide::empty() const { return levels.empty(); }
 
-void insert_order(Order* order) {
+void OrderBookSide::insert_order(Order* order) {
     if (!order) return;
 
     PriceLevel& level = levels[order->price];
     level.add_order_back(order);
 }
 
-std::int64_t get_best_price() const {
+std::int64_t OrderBookSide::get_best_price() const {
     if (levels.empty()) return 0;
 
     if (side == Side::BUY) {
@@ -23,7 +23,7 @@ std::int64_t get_best_price() const {
     }
 }
 
-PriceLevel* get_best_price_level() {
+PriceLevel* OrderBookSide::get_best_price_level() {
     if (levels.empty()) return nullptr;
 
     if (side == Side::BUY) {
@@ -32,8 +32,8 @@ PriceLevel* get_best_price_level() {
         return &levels.begin()->second;
     }
 }
-const PriceLevel* get_best_price_level() const {
-    if (levels_.empty()) {
+const PriceLevel* OrderBookSide::get_best_price_level() const {
+    if (levels.empty()) {
         return nullptr;
     }
 
@@ -44,7 +44,7 @@ const PriceLevel* get_best_price_level() const {
     }
 }
 
-PriceLevel* find_price_level(std::int64_t price) {
+PriceLevel* OrderBookSide::find_price_level(std::int64_t price) {
     auto it = levels.find(price);
 
     if (it == levels.end()) {

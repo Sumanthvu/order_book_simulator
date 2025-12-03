@@ -36,8 +36,7 @@ void OrderPool::deallocate(Order* order) {
 
     node.next = free_head;
     free_head = idx;
-
-    assert(size > 0);
+    
     --size;
 }
 

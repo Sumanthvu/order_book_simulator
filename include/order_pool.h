@@ -25,11 +25,11 @@ private:
     std::uint32_t get_idx_from_ptr(const Order* order) const; // helper to get index from private, needed for freeing
 public:
     explicit OrderPool(std::size_t capacity);
-    Order* allocate();
-    void deallocate(Order* order);
+    Order* allocate(); // allocate a new order in the pool
+    void deallocate(Order* order); // deallocate a specific order
     void reset();
-    std::size_t capacity() const { return capacity; }
-    std::size_t size() const { return size; }
+    std::size_t get_capacity() const { return capacity; }
+    std::size_t get_size() const { return size; }
 };
 
 }

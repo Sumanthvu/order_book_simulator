@@ -4,7 +4,7 @@
 #include <cstdint>
 #include "order.h"
 
-namespace {
+namespace order_book {
 
 struct OrderHandle {
     Side side;

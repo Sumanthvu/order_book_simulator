@@ -12,6 +12,7 @@ add_executable(order_book_simulator
     src/order_book_side.cpp
     src/order_pool.cpp
     src/order_lookup.cpp
+    src/matching_engine.cpp
 )
 
 target_include_directories(order_book_simulator PRIVATE include)
