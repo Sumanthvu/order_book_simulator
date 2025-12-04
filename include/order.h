@@ -17,7 +17,7 @@ using OrderId = std::uint64_t;
 // The next/prev pointers are used by PriceLevel to chain orders together
 // without extra list node allocations. This is more cache-friendly and
 // memory-efficient than using std::list<Order> for a hot order queue.
-struct Order {
+struct alignas(64) Order {
     Order* next;
     Order* prev;
 

@@ -17,7 +17,6 @@ void PriceLevel::add_order_back(Order* order) {
     }
 
     tail = order;
-
     total_quantity += order->remaining_quantity;
 }
     
@@ -43,6 +42,28 @@ void PriceLevel::pop_front() {
 
     tmp->next = nullptr;
     tmp->prev = nullptr;
+}
+
+void PriceLevel::remove_order(Order* order) {
+    if (!order) return;
+
+    total_quantity -= order->remaining_quantity;
+
+    Order* prev = order->prev;
+    Order* next = order->next;
+
+    if (prev)
+        prev->next = next;
+    else
+        head = next;
+
+    if (next)
+        next->prev = prev;
+    else
+        tail = prev;
+
+    order->prev = nullptr;
+    order->next = nullptr;
 }
 
 }
