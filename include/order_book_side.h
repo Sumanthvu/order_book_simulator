@@ -1,6 +1,6 @@
 #pragma once
 
-#include <map>
+#include <flat_map>
 #include <cstdint>
 #include "order.h"
 #include "price_level.h"
@@ -11,7 +11,7 @@ namespace order_book {
 class OrderBookSide {
 private:
     Side side;
-    std::map<std::int64_t, PriceLevel> levels; // price -> PriceLevel
+    std::flat_map<std::int64_t, PriceLevel> levels; // contiguous => good cache usage
 public:
     explicit OrderBookSide(Side side);
 
