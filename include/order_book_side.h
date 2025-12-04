@@ -1,6 +1,6 @@
 #pragma once
 
-#include <flat_map>
+#include <boost/container/flat_map.hpp>
 #include <cstdint>
 #include "order.h"
 #include "price_level.h"
@@ -11,7 +11,8 @@ namespace order_book {
 class OrderBookSide {
 private:
     Side side;
-    std::flat_map<std::int64_t, PriceLevel> levels; // contiguous => good cache usage
+    using flat_map = boost::container::flat_map<std::int64_t, PriceLevel>; // contiguous => good cache usage
+    flat_map levels;
 public:
     explicit OrderBookSide(Side side);
 
