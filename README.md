@@ -1,8 +1,12 @@
-# High-Performance C++ Order Book Simulator
+# High-Performance C++ Order Book Matching Engine
+
+A low-latency Limit Order Book implemented in modern C++20, capable of running **100+ million** operations per second.
+This project simulates the core matching logic used by financial exchanges (NASDAQ, CME, Binance) and is engineered for extreme performance, cache locality, and predictable low-latency behavior.
+I built this to explore real-world market microstructure, systems programming, and high-frequency trading.
 
 ## Basic Overview
 
-An **order book** is the central structure used by financial exchanges (Nasdaq, etc.) to match buyers and sellers. It keeps track of the current buy orders (bids) and sell orders (asks) for a given asset, usually a stock or crypto.
+An **order book** is the central structure used by financial exchanges to match buyers and sellers. It keeps track of the current buy orders (bids) and sell orders (asks) for a given asset, usually a stock or crypto.
 - A **buy order** means someone wants to purchase at a certain price or lower.
 - A **sell order** means someone wants to sell at a certain price or higher.
 - Each order has a price and a quantity.
@@ -19,38 +23,65 @@ When a new order arrives, the engine checks if it can be matched with an existin
 
 This process repeats continuously, updating the market in real time.
 
-## Lower-Level Overview
+## Architecture
 
-The simulator models the Limit Order Book using 2 core ideas:
-- A *price-ordered map* for each side of the market
-- A *queue of orders* at each price level to enforce **price-time priority**
+My design emphasizes contiguous storage, predictable memory access patterns, and minimal dynamic allocation. The core classes are:
 
-While focusing on high performance, low latency, and memory efficiency.
+### OrderPool
 
-When a new order arrives, the engine checks whether it can be matched against existing orders on the opposite side. Matching occurs whenever a buy price meets or exceeds the best sell price, or vice versa. Partial and full matches generate trades, while any remaining quantity is inserted back into the book at its corresponding price level.
+A preallocated contiguous block of `Order` objects, providing O(1) allocation and deallocation, eliminating heap fragmenration and improving cache locality.
 
-The system supports three fundamental operations:
-- **Add**: Insert a new order and trigger matching if applicable.
-- **Cancel**: Remove an existing order from the book.
-- **Modify**: Cancel and reinsert an order with updated parameters.
-Implemented in O(1) or O(log N) time, ensuring scalability.
+### PriceLevel
 
-## Key Features
+Each price level contains a doubly linked queue of orders, which ensures price-time priority without extra node allocations. Removing or inserting at either end is O(1) and cache-efficient.
 
-- **High-performance matching engine** capable of processing over 1M+ orders per second with minimal latency
-- **Realistic market simulation** supporting limit, market, cancel, and modify order types with full price-time priority
-- **Memory-efficient architecture** using preallocated pools, cache-aligned data structs, and minimal dynamic allocations
-- **Benchmark and profiling suite** for latency measurement and flame-gtaph visualization
-- **Modular design** - easy to extend with concurrency or real-time visualization
-- **C++20** features, including RAII, move semantics, `constexpr`, etc
+### OrderBookSide
 
-## Efficiency and Memory Design
+A `boost::container::flat_map`that stores price levels in sorted contiguous memory. It provides logarithmic lookups with significantly better locality compared to a regular `std::map`, which uses red-black trees.
 
-Unlike a basic LOB implementation that relies heavily on STL containers and heap allocations, this implementation is specifically engineered for **performance** and **cache locality**.
-- **Preallocated memory pools** and **object reuse** eliminate costly `new / delete` operations in hot paths
-- **Cache-aligned data layouts** reduce pointer chasing
-- **Profiling-driven optimization** using high-resolution timers and performance counters ensures *microsecond-level* latency
+### OrderLookup
+
+An `unordered_map` mapping OrderId -> (Side, Order*). This allows O(1) cancels and modifications.
+
+### MatchingEngine
+
+The coordinator. Handles.
+- Matching new orders
+- Maintaining book structure
+- Tracking best prices
+- Canceling, modifying, and allocating orders
+
+It produces a predictable and efficient hot path, allowing operations to complete in only a few nanoseconds.
+
+## Performance benchmarks
+
+All benchmarks were compiled with `-O3` and measured using Google Benchmark on a 12-core 2.6 GHz machine.
+
+![Benchmarks](/images/benchmark.png)
+
+### Observations
+
+- Core matching operations run in 8–10 nanoseconds, comparable to specialized low-latency engines.
+- Best-price queries are ~2 nanoseconds, typically L1-cache hits.
+- Modify/cancel-heavy workloads are slower (as expected) due to necessary shifting in flat_map.
+- The engine sustains tens of millions of operations per second on common hardware.
 
 ## Motivation
 
-I created this project to explore the world of **finance** and **high-performance systems**. Modern financial exchanges operate at extreme scale, and this simulator is designed to replicate those constraints in a controlled environment.
+Modern exchanges must process millions of events per second with minimal latency.
+This project was built to study:
+- Market microstructure
+- Data structure design for low latency
+- CPU caching behavior
+- Memory access patterns
+- High-performance C++ programming
+
+The goal was to create a realistic, efficient, and extensible matching engine suitable for experimentation and learning.
+
+## Running benchmarks
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+./build/order_book_bench
+```

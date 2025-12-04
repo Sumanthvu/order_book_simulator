@@ -14,6 +14,13 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
+FetchContent_Declare(
+  benchmark
+  GIT_REPOSITORY https://github.com/google/benchmark.git
+  GIT_TAG v1.8.3
+)
+FetchContent_MakeAvailable(benchmark)
+
 find_package(Boost REQUIRED)
 message(STATUS "Boost include dirs: ${Boost_INCLUDE_DIRS}")
 
@@ -33,6 +40,16 @@ add_executable(order_book_simulator
     src/main.cpp
 )
 target_link_libraries(order_book_simulator PRIVATE order_book_engine)
+
+add_executable(order_book_bench
+    benchmarks/bench.cpp
+)
+target_link_libraries(order_book_bench
+    PRIVATE
+        order_book_engine
+        benchmark::benchmark
+        benchmark::benchmark_main
+)
 
 enable_testing()
 

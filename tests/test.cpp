@@ -3,7 +3,7 @@
 
 using namespace order_book;
 
-static NewOrder make_order(OrderId id, Side side, int64_t price, int64_t qty, int64_t ts = 0) {
+static NewOrder make_order(OrderId id, Side side, int64_t price, int64_t qty, std::uint64_t ts = 0) {
     return NewOrder{id, side, price, qty, ts, 0};
 }
 

@@ -14,7 +14,7 @@ struct NewOrder {
     Side side;
     std::int64_t price;
     std::int64_t quantity;
-    std::int64_t timestamp;
+    std::uint64_t timestamp;
     std::int64_t flags;
 };
 
@@ -32,6 +32,9 @@ public:
     std::vector<Trade> add_order(const NewOrder& new_order);
     bool cancel_order(OrderId id);
     std::vector<Trade> modify_order(OrderId id, const NewOrder& new_order);
+
+    const OrderBookSide& get_bids() const { return bids; }
+    const OrderBookSide& get_asks() const { return asks; }
 };
 
 }
